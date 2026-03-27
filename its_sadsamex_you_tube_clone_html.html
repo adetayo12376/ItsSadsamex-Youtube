@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ItsSadsamex - Full YouTube Clone</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f0f0f;color:white}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:#202020}
+.logo{color:red;font-size:22px;font-weight:bold}
+.search input{padding:8px;border-radius:20px;border:none;width:300px}
+.container{display:flex}
+.sidebar{width:220px;background:#181818;height:100vh;padding:10px}
+.sidebar p{padding:10px;cursor:pointer}
+.sidebar p:hover{background:#333}
+.main{flex:1;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+.card{background:#202020;border-radius:10px;cursor:pointer;overflow:hidden;transition:.2s}
+.card:hover{transform:scale(1.03)}
+.card img{width:100%}
+.card .info{padding:10px}
+.player-section{display:none}
+.player iframe{width:100%;height:450px;border:none;border-radius:10px}
+.actions{margin-top:10px}
+button{padding:6px 12px;border:none;border-radius:5px;margin-right:5px;cursor:pointer}
+.like{background:#22c55e}
+.sub{background:red;color:white}
+.comments{margin-top:20px}
+textarea{width:100%;padding:10px;border-radius:5px;border:none}
+.comment{background:#202020;padding:10px;margin-top:10px;border-radius:5px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">ItsSadsamex</div>
+<div class="search"><input type="text" id="search" placeholder="Search" onkeyup="search()"></div>
+</header>
+
+<div class="container">
+<div class="sidebar">
+<p onclick="home()">🏠 Home</p>
+<p onclick="trending()">🔥 Trending</p>
+<p onclick="openChannel()">📺 Channel</p>
+</div>
+
+<div class="main">
+
+<div id="playerSection" class="player-section">
+<div class="player"><iframe id="player"></iframe></div>
+<div class="actions">
+<button class="like" onclick="like()">👍 Like (<span id="likes">0</span>)</button>
+<button class="sub" onclick="subscribe()">Subscribe</button>
+</div>
+<div class="comments">
+<h3>Comments</h3>
+<textarea id="commentInput"></textarea>
+<button onclick="addComment()">Post</button>
+<div id="commentList"></div>
+</div>
+</div>
+
+<div class="grid" id="videos"></div>
+
+</div>
+</div>
+
+<script>
+
+// 🔥 AUTO CHANNEL PLAYLIST (PUT YOUR ID)
+const PLAYLIST = "UPLOADS_PLAYLIST_ID";
+
+// fallback manual videos
+const videos=[
+{id:"1EPl5kcA-f8",title:"Latest Upload",views:1200},
+{id:"6e3Uyrnnpos",title:"Minecraft Hack",views:5000},
+{id:"9gV3MAXptK8",title:"Epic Moments",views:2300}
+];
+
+let likes=0;
+
+function loadManual(){
+const container=document.getElementById("videos");
+container.innerHTML="";
+videos.forEach(v=>{
+container.innerHTML+=`
+<div class="card" onclick="play('${v.id}')">
+<img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg">
+<div class="info">
+<p>${v.title}</p>
+<small>${v.views} views</small>
+</div>
+</div>`;
+});
+}
+
+function play(id){
+document.getElementById("playerSection").style.display="block";
+document.getElementById("player").src=`https://www.youtube.com/embed/${id}?autoplay=1`;
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function like(){likes++;document.getElementById("likes").innerText=likes}
+
+function subscribe(){alert("Subscribed!")}
+
+function addComment(){
+const text=document.getElementById("commentInput").value;
+if(!text) return;
+const div=document.createElement("div");
+div.className="comment";
+div.innerText=text;
+document.getElementById("commentList").appendChild(div);
+document.getElementById("commentInput").value="";
+}
+
+function search(){
+const term=document.getElementById("search").value.toLowerCase();
+const filtered=videos.filter(v=>v.title.toLowerCase().includes(term));
+const container=document.getElementById("videos");
+container.innerHTML="";
+filtered.forEach(v=>{
+container.innerHTML+=`<div class="card" onclick="play('${v.id}')"><img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg"><div class="info"><p>${v.title}</p></div></div>`;
+});
+}
+
+function trending(){
+const sorted=[...videos].sort((a,b)=>b.views-a.views);
+const container=document.getElementById("videos");
+container.innerHTML="";
+sorted.forEach(v=>{
+container.innerHTML+=`<div class="card" onclick="play('${v.id}')"><img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg"><div class="info"><p>${v.title}</p><small>${v.views} views</small></div></div>`;
+});
+}
+
+function home(){
+document.getElementById("playerSection").style.display="none";
+loadManual();
+}
+
+function openChannel(){
+window.open("https://www.youtube.com/@ItsSadsamex");
+}
+
+// TESTS
+console.log("App loaded");
+
+loadManual();
+
+</script>
+
+</body>
+</html>
